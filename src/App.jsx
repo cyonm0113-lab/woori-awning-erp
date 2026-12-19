@@ -6,9 +6,17 @@ const supabaseAnonKey = 'sb_publishable_tgJOFMEGjYG8uzSbiJ6ntw_0uSndAQk';
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+const STATUS_STYLE = {
+  견적: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1' },
+  실측: { bg: '#fef3c7', color: '#92400e', border: '#fcd34d' },
+  수주: { bg: '#dbeafe', color: '#1e40af', border: '#93c5fd' },
+  시공완료: { bg: '#dcfce7', color: '#166534', border: '#86efac' },
+};
+
 export default function App() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const [customerName, setCustomerName] = useState('');
@@ -42,6 +50,9 @@ export default function App() {
     e.preventDefault();
     if (!customerName.trim()) return;
 
+    setSubmitting(true);
+    setErrorMsg('');
+
     const { error } = await supabase.from('awning_orders').insert([
       {
         customer_name: customerName.trim(),
@@ -52,6 +63,8 @@ export default function App() {
         status,
       },
     ]);
+
+    setSubmitting(false);
 
     if (error) {
       setErrorMsg(error.message);
@@ -64,99 +77,135 @@ export default function App() {
     loadOrders();
   }
 
+  const totalAmount = orders.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const contractedCount = orders.filter((item) => item.status === '수주' || item.status === '시공완료').length;
+
   return (
-    <main style={{ padding: '24px', fontFamily: 'sans-serif', maxWidth: '900px', margin: '0 auto' }}>
-      <h1>우리어닝 통합관리 ERP</h1>
-      <p style={{ color: '#555' }}>견적 · 수주 · 시공 기초 관리 화면</p>
+    <div style={styles.page}>
+      <div style={styles.container}>
+        {/* 상단 헤더 */}
+        <header style={styles.header}>
+          <div>
+            <div style={styles.badge}>WOORI AWNING ERP</div>
+            <h1 style={styles.title}>우리어닝 통합관리</h1>
+            <p style={styles.subtitle}>견적 · 실측 · 수주 · 시공 현황을 한눈에 관리합니다</p>
+          </div>
+          <button type="button" onClick={loadOrders} style={styles.refreshBtn}>
+            새로고침
+          </button>
+        </header>
 
-      {errorMsg && (
-        <div style={{ padding: '12px', background: '#fee2e2', color: '#991b1b', marginBottom: '16px', borderRadius: '6px' }}>
-          오류: {errorMsg}
-        </div>
-      )}
+        {/* 요약 카드 */}
+        <section style={styles.statsGrid}>
+          <div style={styles.statCard}>
+            <span style={styles.statLabel}>전체 등록 건수</span>
+            <strong style={styles.statValue}>{orders.length}건</strong>
+          </div>
+          <div style={styles.statCard}>
+            <span style={styles.statLabel}>수주 · 시공완료</span>
+            <strong style={styles.statValue}>{contractedCount}건</strong>
+          </div>
+          <div style={styles.statCard}>
+            <span style={styles.statLabel}>누적 금액</span>
+            <strong style={styles.statValue}>{totalAmount.toLocaleString()}원</strong>
+          </div>
+        </section>
 
-      <form
-        onSubmit={handleAddOrder}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: '10px',
-          padding: '16px',
-          border: '1px solid #ddd',
-          borderRadius: '8px',
-          marginBottom: '24px',
-        }}
-      >
-        <input
-          type="text"
-          placeholder="고객명/상호 *"
-          value={customerName}
-          onChange={(e) => setCustomerName(e.target.value)}
-          required
-          style={{ padding: '8px' }}
-        />
-        <select value={fabricType} onChange={(e) => setFabricType(e.target.value)} style={{ padding: '8px' }}>
-          <option value="두현 Sunbow">두현 Sunbow</option>
-          <option value="스페인 Docrill">스페인 Docrill</option>
-        </select>
-        <select value={driveMode} onChange={(e) => setDriveMode(e.target.value)} style={{ padding: '8px' }}>
-          <option value="수동">수동</option>
-          <option value="자동">자동</option>
-        </select>
-        <input
-          type="number"
-          placeholder="가로 폭(cm)"
-          value={widthCm}
-          onChange={(e) => setWidthCm(e.target.value)}
-          style={{ padding: '8px' }}
-        />
-        <input
-          type="number"
-          placeholder="금액(원)"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          style={{ padding: '8px' }}
-        />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: '8px' }}>
-          <option value="견적">견적</option>
-          <option value="실측">실측</option>
-          <option value="수주">수주</option>
-          <option value="시공완료">시공완료</option>
-        </select>
-        <button type="submit" style={{ padding: '8px 14px', cursor: 'pointer', fontWeight: 'bold' }}>
-          등록하기
-        </button>
-      </form>
+        {/* 오류 알림 */}
+        {errorMsg && <div style={styles.errorBox}>오류: {errorMsg}</div>}
 
-      <h2>등록된 내역 ({orders.length}건)</h2>
-      {loading ? (
-        <p>불러오는 중...</p>
-      ) : (
-        <table border="1" cellPadding="8" cellSpacing="0" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th>고객/상호</th>
-              <th>원단</th>
-              <th>구동</th>
-              <th>폭(cm)</th>
-              <th>금액(원)</th>
-              <th>상태</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((row) => (
-              <tr key={row.id}>
-                <td>{row.customer_name}</td>
-                <td>{row.fabric_type}</td>
-                <td>{row.drive_mode}</td>
-                <td>{row.width_cm ?? '-'}</td>
-                <td>{Number(row.amount || 0).toLocaleString()}</td>
-                <td>{row.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </main>
-  );
-}
+        {/* 입력 카드 */}
+        <section style={styles.card}>
+          <h2 style={styles.sectionTitle}>새 견적 / 주문 등록</h2>
+          <form onSubmit={handleAddOrder} style={styles.formGrid}>
+            <div style={styles.field}>
+              <label style={styles.label}>고객명 / 상호 *</label>
+              <input
+                type="text"
+                placeholder="예: 진천 카페"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                required
+                style={styles.input}
+              />
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>원단</label>
+              <select
+                value={fabricType}
+                onChange={(e) => setFabricType(e.target.value)}
+                style={styles.input}
+              >
+                <option value="두현 Sunbow">두현 Sunbow</option>
+                <option value="스페인 Docrill">스페인 Docrill</option>
+              </select>
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>구동 방식</label>
+              <select
+                value={driveMode}
+                onChange={(e) => setDriveMode(e.target.value)}
+                style={styles.input}
+              >
+                <option value="수동">수동</option>
+                <option value="자동">자동</option>
+              </select>
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>가로 폭 (cm)</label>
+              <input
+                type="number"
+                placeholder="예: 350"
+                value={widthCm}
+                onChange={(e) => setWidthCm(e.target.value)}
+                style={styles.input}
+              />
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>금액 (원)</label>
+              <input
+                type="number"
+                placeholder="예: 1200000"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                style={styles.input}
+              />
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>진행 상태</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                style={styles.input}
+              >
+                <option value="견적">견적</option>
+                <option value="실측">실측</option>
+                <option value="수주">수주</option>
+                <option value="시공완료">시공완료</option>
+              </select>
+            </div>
+
+            <div style={styles.submitWrap}>
+              <button type="submit" disabled={submitting} style={styles.submitBtn}>
+                {submitting ? '저장 중...' : '내역 등록'}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* 목록 카드 */}
+        <section style={styles.card}>
+          <div style={styles.listHeader}>
+            <h2 style={styles.sectionTitle}>등록된 내역</h2>
+            <span style={styles.countText}>총 {orders.length}건</span>
+          </div>
+
+          {loading ? (
+            <p style={styles.emptyText}>데이터를 불러오는 중입니다...</p>
+          ) : orders.length === 0 ? (
+            <p style={styles.emptyText}>아직 등록된 내역이 없습니다. 위에서 첫 내역을 등록해 보세요.</p>
