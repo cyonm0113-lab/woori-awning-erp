@@ -209,3 +209,295 @@ export default function App() {
             <p style={styles.emptyText}>데이터를 불러오는 중입니다...</p>
           ) : orders.length === 0 ? (
             <p style={styles.emptyText}>아직 등록된 내역이 없습니다. 위에서 첫 내역을 등록해 보세요.</p>
+          ) : (
+            <div style={styles.tableWrap}>
+              <table style={styles.table}>
+                <thead>
+                  <tr>
+                    <th style={styles.th}>고객 / 상호</th>
+                    <th style={styles.th}>원단</th>
+                    <th style={styles.th}>구동</th>
+                    <th style={styles.thRight}>폭 (cm)</th>
+                    <th style={styles.thRight}>금액 (원)</th>
+                    <th style={styles.thCenter}>상태</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((row) => {
+                    const st = STATUS_STYLE[row.status] || STATUS_STYLE.견적;
+                    return (
+                      <tr key={row.id} style={styles.tr}>
+                        <td style={styles.tdStrong}>{row.customer_name}</td>
+                        <td style={styles.td}>{row.fabric_type}</td>
+                        <td style={styles.td}>{row.drive_mode}</td>
+                        <td style={styles.tdRight}>
+                          {row.width_cm != null ? Number(row.width_cm).toLocaleString() : '-'}
+                        </td>
+                        <td style={styles.tdRightStrong}>
+                          {Number(row.amount || 0).toLocaleString()}
+                        </td>
+                        <td style={styles.tdCenter}>
+                          <span
+                            style={{
+                              ...styles.statusPill,
+                              backgroundColor: st.bg,
+                              color: st.color,
+                              borderColor: st.border,
+                            }}
+                          >
+                            {row.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    minHeight: '100vh',
+    backgroundColor: '#f8fafc',
+    color: '#0f172a',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
+    padding: '32px 16px',
+  },
+  container: {
+    maxWidth: '1020px',
+    margin: '0 auto',
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: '16px',
+    marginBottom: '24px',
+    flexWrap: 'wrap',
+  },
+  badge: {
+    display: 'inline-block',
+    fontSize: '11px',
+    fontWeight: 700,
+    letterSpacing: '0.06em',
+    color: '#1d4ed8',
+    backgroundColor: '#eff6ff',
+    border: '1px solid #bfdbfe',
+    padding: '4px 10px',
+    borderRadius: '999px',
+    marginBottom: '8px',
+  },
+  title: {
+    margin: 0,
+    fontSize: '28px',
+    fontWeight: 800,
+    letterSpacing: '-0.02em',
+    color: '#0f172a',
+  },
+  subtitle: {
+    margin: '6px 0 0',
+    fontSize: '14px',
+    color: '#64748b',
+  },
+  refreshBtn: {
+    backgroundColor: '#ffffff',
+    color: '#334155',
+    border: '1px solid #cbd5e1',
+    borderRadius: '10px',
+    padding: '10px 14px',
+    fontSize: '13px',
+    fontWeight: 600,
+    cursor: 'pointer',
+  },
+  statsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    gap: '14px',
+    marginBottom: '20px',
+  },
+  statCard: {
+    backgroundColor: '#ffffff',
+    border: '1px solid #e2e8f0',
+    borderRadius: '14px',
+    padding: '18px 20px',
+    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+  },
+  statLabel: {
+    display: 'block',
+    fontSize: '12px',
+    fontWeight: 600,
+    color: '#64748b',
+    marginBottom: '6px',
+  },
+  statValue: {
+    fontSize: '22px',
+    fontWeight: 800,
+    color: '#0f172a',
+  },
+  errorBox: {
+    backgroundColor: '#fef2f2',
+    color: '#b91c1c',
+    border: '1px solid #fecaca',
+    borderRadius: '12px',
+    padding: '12px 16px',
+    marginBottom: '20px',
+    fontSize: '14px',
+    fontWeight: 500,
+  },
+  card: {
+    backgroundColor: '#ffffff',
+    border: '1px solid #e2e8f0',
+    borderRadius: '16px',
+    padding: '22px',
+    marginBottom: '20px',
+    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+  },
+  sectionTitle: {
+    margin: 0,
+    fontSize: '17px',
+    fontWeight: 700,
+    color: '#0f172a',
+  },
+  formGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+    gap: '14px',
+    marginTop: '16px',
+    alignItems: 'end',
+  },
+  field: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '6px',
+  },
+  label: {
+    fontSize: '12px',
+    fontWeight: 600,
+    color: '#475569',
+  },
+  input: {
+    height: '40px',
+    padding: '0 12px',
+    borderRadius: '10px',
+    border: '1px solid #cbd5e1',
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
+    fontSize: '14px',
+    outline: 'none',
+  },
+  submitWrap: {
+    display: 'flex',
+    alignItems: 'flex-end',
+  },
+  submitBtn: {
+    width: '100%',
+    height: '40px',
+    border: 'none',
+    borderRadius: '10px',
+    backgroundColor: '#1d4ed8',
+    color: '#ffffff',
+    fontSize: '14px',
+    fontWeight: 700,
+    cursor: 'pointer',
+  },
+  listHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '14px',
+  },
+  countText: {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#64748b',
+  },
+  emptyText: {
+    margin: '12px 0',
+    fontSize: '14px',
+    color: '#64748b',
+  },
+  tableWrap: {
+    overflowX: 'auto',
+  },
+  table: {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: '14px',
+  },
+  th: {
+    textAlign: 'left',
+    padding: '11px 12px',
+    fontSize: '12px',
+    fontWeight: 700,
+    color: '#475569',
+    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid #e2e8f0',
+    whiteSpace: 'nowrap',
+  },
+  thRight: {
+    textAlign: 'right',
+    padding: '11px 12px',
+    fontSize: '12px',
+    fontWeight: 700,
+    color: '#475569',
+    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid #e2e8f0',
+    whiteSpace: 'nowrap',
+  },
+  thCenter: {
+    textAlign: 'center',
+    padding: '11px 12px',
+    fontSize: '12px',
+    fontWeight: 700,
+    color: '#475569',
+    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid #e2e8f0',
+    whiteSpace: 'nowrap',
+  },
+  tr: {
+    borderBottom: '1px solid #f1f5f9',
+  },
+  td: {
+    padding: '12px',
+    color: '#334155',
+    whiteSpace: 'nowrap',
+  },
+  tdStrong: {
+    padding: '12px',
+    fontWeight: 700,
+    color: '#0f172a',
+    whiteSpace: 'nowrap',
+  },
+  tdRight: {
+    padding: '12px',
+    textAlign: 'right',
+    color: '#334155',
+    whiteSpace: 'nowrap',
+  },
+  tdRightStrong: {
+    padding: '12px',
+    textAlign: 'right',
+    fontWeight: 700,
+    color: '#0f172a',
+    whiteSpace: 'nowrap',
+  },
+  tdCenter: {
+    padding: '12px',
+    textAlign: 'center',
+    whiteSpace: 'nowrap',
+  },
+  statusPill: {
+    display: 'inline-block',
+    padding: '4px 10px',
+    borderRadius: '999px',
+    fontSize: '12px',
+    fontWeight: 700,
+    border: '1px solid',
+  },
+};
