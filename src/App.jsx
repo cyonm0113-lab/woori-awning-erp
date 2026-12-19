@@ -7,10 +7,10 @@ const supabaseAnonKey = 'sb_publishable_tgJOFMEGjYG8uzSbiJ6ntw_0uSndAQk';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 const STATUS_STYLE = {
-  견적: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1' },
-  실측: { bg: '#fef3c7', color: '#92400e', border: '#fcd34d' },
-  수주: { bg: '#dbeafe', color: '#1e40af', border: '#93c5fd' },
-  시공완료: { bg: '#dcfce7', color: '#166534', border: '#86efac' },
+  견적: { bg: 'rgba(148, 163, 184, 0.16)', color: '#cbd5e1', border: 'rgba(148, 163, 184, 0.35)' },
+  실측: { bg: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24', border: 'rgba(245, 158, 11, 0.4)' },
+  수주: { bg: 'rgba(59, 130, 246, 0.18)', color: '#60a5fa', border: 'rgba(59, 130, 246, 0.45)' },
+  시공완료: { bg: 'rgba(34, 197, 94, 0.16)', color: '#4ade80', border: 'rgba(34, 197, 94, 0.4)' },
 };
 
 export default function App() {
@@ -78,7 +78,9 @@ export default function App() {
   }
 
   const totalAmount = orders.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const contractedCount = orders.filter((item) => item.status === '수주' || item.status === '시공완료').length;
+  const contractedCount = orders.filter(
+    (item) => item.status === '수주' || item.status === '시공완료'
+  ).length;
 
   return (
     <div style={styles.page}>
@@ -86,7 +88,7 @@ export default function App() {
         {/* 상단 헤더 */}
         <header style={styles.header}>
           <div>
-            <div style={styles.badge}>WOORI AWNING ERP</div>
+            <div style={styles.badge}>WOORI AWNING ERP · DARK</div>
             <h1 style={styles.title}>우리어닝 통합관리</h1>
             <p style={styles.subtitle}>견적 · 실측 · 수주 · 시공 현황을 한눈에 관리합니다</p>
           </div>
@@ -103,7 +105,7 @@ export default function App() {
           </div>
           <div style={styles.statCard}>
             <span style={styles.statLabel}>수주 · 시공완료</span>
-            <strong style={styles.statValue}>{contractedCount}건</strong>
+            <strong style={styles.statValueAccent}>{contractedCount}건</strong>
           </div>
           <div style={styles.statCard}>
             <span style={styles.statLabel}>누적 금액</span>
@@ -264,8 +266,8 @@ export default function App() {
 const styles = {
   page: {
     minHeight: '100vh',
-    backgroundColor: '#f8fafc',
-    color: '#0f172a',
+    backgroundColor: '#0b1120',
+    color: '#f1f5f9',
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
     padding: '32px 16px',
   },
@@ -286,9 +288,9 @@ const styles = {
     fontSize: '11px',
     fontWeight: 700,
     letterSpacing: '0.06em',
-    color: '#1d4ed8',
-    backgroundColor: '#eff6ff',
-    border: '1px solid #bfdbfe',
+    color: '#93c5fd',
+    backgroundColor: 'rgba(59, 130, 246, 0.14)',
+    border: '1px solid rgba(59, 130, 246, 0.35)',
     padding: '4px 10px',
     borderRadius: '999px',
     marginBottom: '8px',
@@ -298,17 +300,17 @@ const styles = {
     fontSize: '28px',
     fontWeight: 800,
     letterSpacing: '-0.02em',
-    color: '#0f172a',
+    color: '#f8fafc',
   },
   subtitle: {
     margin: '6px 0 0',
     fontSize: '14px',
-    color: '#64748b',
+    color: '#94a3b8',
   },
   refreshBtn: {
-    backgroundColor: '#ffffff',
-    color: '#334155',
-    border: '1px solid #cbd5e1',
+    backgroundColor: '#1e293b',
+    color: '#e2e8f0',
+    border: '1px solid #334155',
     borderRadius: '10px',
     padding: '10px 14px',
     fontSize: '13px',
@@ -322,28 +324,33 @@ const styles = {
     marginBottom: '20px',
   },
   statCard: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #e2e8f0',
+    backgroundColor: '#111827',
+    border: '1px solid #1f2937',
     borderRadius: '14px',
     padding: '18px 20px',
-    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   },
   statLabel: {
     display: 'block',
     fontSize: '12px',
     fontWeight: 600,
-    color: '#64748b',
+    color: '#94a3b8',
     marginBottom: '6px',
   },
   statValue: {
     fontSize: '22px',
     fontWeight: 800,
-    color: '#0f172a',
+    color: '#f8fafc',
+  },
+  statValueAccent: {
+    fontSize: '22px',
+    fontWeight: 800,
+    color: '#60a5fa',
   },
   errorBox: {
-    backgroundColor: '#fef2f2',
-    color: '#b91c1c',
-    border: '1px solid #fecaca',
+    backgroundColor: 'rgba(239, 68, 68, 0.14)',
+    color: '#fca5a5',
+    border: '1px solid rgba(239, 68, 68, 0.35)',
     borderRadius: '12px',
     padding: '12px 16px',
     marginBottom: '20px',
@@ -351,18 +358,18 @@ const styles = {
     fontWeight: 500,
   },
   card: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #e2e8f0',
+    backgroundColor: '#111827',
+    border: '1px solid #1f2937',
     borderRadius: '16px',
     padding: '22px',
     marginBottom: '20px',
-    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   },
   sectionTitle: {
     margin: 0,
     fontSize: '17px',
     fontWeight: 700,
-    color: '#0f172a',
+    color: '#f8fafc',
   },
   formGrid: {
     display: 'grid',
@@ -379,15 +386,15 @@ const styles = {
   label: {
     fontSize: '12px',
     fontWeight: 600,
-    color: '#475569',
+    color: '#cbd5e1',
   },
   input: {
     height: '40px',
     padding: '0 12px',
     borderRadius: '10px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
+    border: '1px solid #334155',
+    backgroundColor: '#0b1120',
+    color: '#f8fafc',
     fontSize: '14px',
     outline: 'none',
   },
@@ -400,7 +407,7 @@ const styles = {
     height: '40px',
     border: 'none',
     borderRadius: '10px',
-    backgroundColor: '#1d4ed8',
+    backgroundColor: '#2563eb',
     color: '#ffffff',
     fontSize: '14px',
     fontWeight: 700,
@@ -415,12 +422,12 @@ const styles = {
   countText: {
     fontSize: '13px',
     fontWeight: 600,
-    color: '#64748b',
+    color: '#94a3b8',
   },
   emptyText: {
     margin: '12px 0',
     fontSize: '14px',
-    color: '#64748b',
+    color: '#94a3b8',
   },
   tableWrap: {
     overflowX: 'auto',
@@ -435,9 +442,9 @@ const styles = {
     padding: '11px 12px',
     fontSize: '12px',
     fontWeight: 700,
-    color: '#475569',
-    backgroundColor: '#f8fafc',
-    borderBottom: '1px solid #e2e8f0',
+    color: '#94a3b8',
+    backgroundColor: '#0f172a',
+    borderBottom: '1px solid #1f2937',
     whiteSpace: 'nowrap',
   },
   thRight: {
@@ -445,9 +452,9 @@ const styles = {
     padding: '11px 12px',
     fontSize: '12px',
     fontWeight: 700,
-    color: '#475569',
-    backgroundColor: '#f8fafc',
-    borderBottom: '1px solid #e2e8f0',
+    color: '#94a3b8',
+    backgroundColor: '#0f172a',
+    borderBottom: '1px solid #1f2937',
     whiteSpace: 'nowrap',
   },
   thCenter: {
@@ -455,36 +462,36 @@ const styles = {
     padding: '11px 12px',
     fontSize: '12px',
     fontWeight: 700,
-    color: '#475569',
-    backgroundColor: '#f8fafc',
-    borderBottom: '1px solid #e2e8f0',
+    color: '#94a3b8',
+    backgroundColor: '#0f172a',
+    borderBottom: '1px solid #1f2937',
     whiteSpace: 'nowrap',
   },
   tr: {
-    borderBottom: '1px solid #f1f5f9',
+    borderBottom: '1px solid #1e293b',
   },
   td: {
     padding: '12px',
-    color: '#334155',
+    color: '#cbd5e1',
     whiteSpace: 'nowrap',
   },
   tdStrong: {
     padding: '12px',
     fontWeight: 700,
-    color: '#0f172a',
+    color: '#f8fafc',
     whiteSpace: 'nowrap',
   },
   tdRight: {
     padding: '12px',
     textAlign: 'right',
-    color: '#334155',
+    color: '#cbd5e1',
     whiteSpace: 'nowrap',
   },
   tdRightStrong: {
     padding: '12px',
     textAlign: 'right',
     fontWeight: 700,
-    color: '#0f172a',
+    color: '#f8fafc',
     whiteSpace: 'nowrap',
   },
   tdCenter: {
